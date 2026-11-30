@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doomsday Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        /* Main Hero Container */
+        .hero-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Background Image */
+        .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            transition: transform 1.2s ease-in-out, filter 1.2s ease-in-out;
+        }
+
+        /* Dark Overlay for better button visibility */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 2;
+            transition: background 1.2s ease;
+        }
+
+        /* Center Click Me Button */
+        .click-btn {
+            position: relative;
+            z-index: 3;
+            padding: 18px 45px;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: rgba(0, 20, 15, 0.6);
+            border: 2px solid #00ffcc;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.5), inset 0 0 10px rgba(0, 255, 204, 0.3);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .click-btn:hover {
+            background: #00ffcc;
+            color: #000;
+            box-shadow: 0 0 35px #00ffcc, 0 0 60px #00ffcc;
+            transform: scale(1.08);
+        }
+
+        /* Zoom-in Effect (Andar java mate) */
+        .zoom-enter .bg-image {
+            transform: scale(2.5);
+            filter: brightness(0);
+        }
+
+        .zoom-enter .overlay {
+            background: rgba(0, 0, 0, 1);
+        }
+
+        .zoom-enter .click-btn {
+            opacity: 0;
+            transform: scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Andar gaya pachi dekhanaaro page */
+        .inside-content {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle, #0a1f1c 0%, #000000 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        .inside-content.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .inside-content h1 {
+            font-size: 3rem;
+            color: #00ffcc;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.7);
+            margin-bottom: 15px;
+        }
+
+        /* Next Button (Back button ni upar) */
+        .next-btn {
+            margin-top: 25px;
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: #00ffcc;
+            border: 2px solid #00ffcc;
+            color: #000;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+            transition: 0.3s;
+        }
+
+        .next-btn:hover {
+            background: transparent;
+            color: #00ffcc;
+            box-shadow: 0 0 25px #00ffcc;
+            transform: scale(1.05);
+        }
+
+        /* Back Button */
+        .back-btn {
+            margin-top: 15px;
+            padding: 10px 28px;
+            background: transparent;
+            border: 1px solid #fff;
+            color: #fff;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        /* Fullscreen Video Container (Back dabavta chalu thase) */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 20;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-overlay.active {
+            display: flex;
+        }
+
+        .video-overlay video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Video bandh karva mate upar nu button */
+        .close-video-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            z-index: 21;
+            padding: 8px 18px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .close-video-btn:hover {
+            background: #00ffcc;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-container" id="hero">
+        <img src="s1.jpg" alt="Background Image" class="bg-image">
+        <div class="overlay"></div>
+        <button class="click-btn" onclick="enterInside()">Click Me</button>
+    </div>
+
+    <!-- Click karya pachi je page khulse te -->
+    <div class="inside-content" id="insidePage">
+        <h1>Welcome Bro!</h1>
+        <p>Tu Avangers Doomsday jova aaye.</p>
+        
+        <!-- Back button ni upar Next button -->
+        <button class="next-btn" onclick="goNext()">Next</button>
+        
+        <!-- Back button (Video play karse) -->
+        <button class="back-btn" onclick="playBackVideo()">Back</button>
+    </div>
+
+    <!-- Back dabavta chalu thato Video -->
+    <div class="video-overlay" id="videoContainer">
+        <button class="close-video-btn" onclick="closeVideo()">Close Video</button>
+        
+        <video id="backVideo" controls>
+            <source src="v1.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <script>
+        function enterInside() {
+            const hero = document.getElementById('hero');
+            const insidePage = document.getElementById('insidePage');
+
+            hero.classList.add('zoom-enter');
+
+            setTimeout(() => {
+                insidePage.classList.add('active');
+            }, 900);
+        }
+
+        function goNext() {
+            window.location.href = "home.html";
+        }
+
+        function playBackVideo() {
+            const videoContainer = document.getElementById('videoContainer');
+            const video = document.getElementById('backVideo');
+
+            videoContainer.classList.add('active');
+            video.currentTime = 0;
+            video.play();
+        }
+
+        function closeVideo() {
+            const videoContainer = document.getElementById('videoContainer');
+            const video = document.getElementById('backVideo');
+
+            video.pause();
+            videoContainer.classList.remove('active');
+        }
+    </script>
+
+</body>
+</html>

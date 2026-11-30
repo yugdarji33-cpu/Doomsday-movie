@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Movie Date - Avengers: Doomsday</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle, #0a1f1c 0%, #000000 100%);
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .booking-card {
+            background: rgba(0, 25, 20, 0.75);
+            border: 2px solid #00ffcc;
+            border-radius: 25px;
+            padding: 40px 50px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.35);
+            backdrop-filter: blur(8px);
+            max-width: 450px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #00ffcc;
+            text-shadow: 0 0 12px rgba(0, 255, 204, 0.7);
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #d0f0ea;
+            margin-bottom: 25px;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #00ffcc;
+            border-radius: 15px;
+            outline: none;
+            cursor: pointer;
+            margin-bottom: 25px;
+            color-scheme: dark;
+        }
+
+        input[type="date"]:focus {
+            box-shadow: 0 0 15px #00ffcc;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: #00ffcc;
+            color: #000000;
+            border: 2px solid #00ffcc;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+            transition: 0.3s;
+        }
+
+        .confirm-btn:hover {
+            background: transparent;
+            color: #00ffcc;
+            box-shadow: 0 0 25px #00ffcc;
+        }
+
+        .result-msg {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #00ffcc;
+            min-height: 28px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        /* Fullscreen Video Container */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 20;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-overlay.active {
+            display: flex;
+        }
+
+        .video-overlay video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .close-video-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            z-index: 21;
+            padding: 8px 18px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .close-video-btn:hover {
+            background: #00ffcc;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="booking-card">
+        <h1>Movie Plan</h1>
+        <p>Kai tarike Avengers: Doomsday jova javu che? (17 - 25 Dec)</p>
+
+        <!-- Fakt 17 Dec thi 25 Dec 2026 sudhi ni j date select thase -->
+        <input type="date" id="movieDate" min="2026-12-17" max="2026-12-25">
+
+        <button class="confirm-btn" onclick="confirmDate()">Date Confirm Karo</button>
+
+        <div class="result-msg" id="resultMsg"></div>
+
+        <!-- Pacha Jao button (v2.mp4 play karse) -->
+        <button class="back-link" onclick="playBackVideo()">← Pacha Jao</button>
+    </div>
+
+    <!-- 1. Pacha Jao dabavta chalu thato Video -->
+    <div class="video-overlay" id="backVideoContainer">
+        <button class="close-video-btn" onclick="closeBackVideo()">Close Video</button>
+        
+        <video id="backVideo" controls>
+            <source src="v2.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <!-- 2. Date Confirm dabavta chalu thato Video -->
+    <div class="video-overlay" id="confirmVideoContainer">
+        <button class="close-video-btn" onclick="closeConfirmVideo()">Close Video</button>
+        
+        <!-- AHIYA DATE CONFIRM VIDEO NO PATH AAPVO -->
+        <video id="confirmVideo" controls>
+            <source src="v3.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <script>
+        function confirmDate() {
+            const dateInput = document.getElementById('movieDate').value;
+            const resultMsg = document.getElementById('resultMsg');
+
+            if (!dateInput) {
+                resultMsg.style.color = "#ff5555";
+                resultMsg.innerText = "Pehla koi tarikh select kar bro!";
+                return;
+            }
+
+            if (dateInput < "2026-12-17" || dateInput > "2026-12-25") {
+                resultMsg.style.color = "#ff5555";
+                resultMsg.innerText = "Fakt 17 thi 25 December vachhe ni j date select kar!";
+                return;
+            }
+
+            // Date ne DD-MM-YYYY format ma feravva mate
+            const parts = dateInput.split("-");
+            const formattedDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
+
+            resultMsg.style.color = "#00ffcc";
+            resultMsg.innerText = `Done! Aapde ${formattedDate} na roje movie jova jaisu!`;
+
+            // 1 second pachi Date Confirm thavano video chalu thase
+            setTimeout(() => {
+                playConfirmVideo();
+            }, 1000);
+        }
+
+        // Pacha Jao video functions
+        function playBackVideo() {
+            const container = document.getElementById('backVideoContainer');
+            const video = document.getElementById('backVideo');
+            container.classList.add('active');
+            video.currentTime = 0;
+            video.play();
+        }
+
+        function closeBackVideo() {
+            const container = document.getElementById('backVideoContainer');
+            const video = document.getElementById('backVideo');
+            video.pause();
+            container.classList.remove('active');
+        }
+
+        // Date Confirm video functions
+        function playConfirmVideo() {
+            const container = document.getElementById('confirmVideoContainer');
+            const video = document.getElementById('confirmVideo');
+            container.classList.add('active');
+            video.currentTime = 0;
+            video.play();
+        }
+
+        function closeConfirmVideo() {
+            const container = document.getElementById('confirmVideoContainer');
+            const video = document.getElementById('confirmVideo');
+            video.pause();
+            container.classList.remove('active');
+        }
+    </script>
+
+</body>
+</html>
